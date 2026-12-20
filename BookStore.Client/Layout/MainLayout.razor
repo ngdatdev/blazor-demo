@@ -1,16 +1,29 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
+
+<div class="page" data-bs-theme="@ThemeAttribute">
     <div class="sidebar">
         <NavMenu />
     </div>
 
-    <main>
+    <main class="bg-body text-body">
         <div class="top-row px-4">
+            <button type="button" class="btn btn-link" @onclick="ToggleTheme">@ToggleThemeText</button>
             <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
         </div>
 
         <article class="content px-4">
-            @Body
+            <CascadingValue Value="_theme">
+                @Body
+            </CascadingValue>
         </article>
     </main>
 </div>
+
+@code {
+    private Theme _theme = Theme.Light;
+
+    private string ThemeAttribute => _theme == Theme.Dark ? "dark" : "light";
+    private string ToggleThemeText => _theme == Theme.Dark ? "Light mode" : "Dark mode";
+
+    private void ToggleTheme() => _theme = _theme == Theme.Dark ? Theme.Light : Theme.Dark;
+}

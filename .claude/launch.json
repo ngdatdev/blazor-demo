@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bookstore-client",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "BookStore.Client", "--launch-profile", "http"],
+      "port": 5139
+    }
+  ]
+}

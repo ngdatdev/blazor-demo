@@ -1,8 +1,12 @@
 ﻿@page "/books/{Id:int}"
 
-<PageTitle>@(_book?.Title ?? "Book not found") - BookStore</PageTitle>
+<PageTitle>@PageTitleText - BookStore</PageTitle>
 
-@if (_book is null)
+@if (_isLoading)
+{
+    <LoadingSpinner />
+}
+else if (_book is null)
 {
     <h1>Book not found</h1>
     <p>There is no book with id @Id.</p>
@@ -28,19 +32,21 @@ else
         <dd class="col-sm-10">@_book.Price.ToString("C", UsCulture)</dd>
     </dl>
 
+    <button type="button" class="btn btn-primary" @onclick="() => cart.Add(_book)">Add to cart</button>
+
     <h2 class="h4 mt-4">Related books</h2>
 
-    @if (RelatedBooks.Count == 0)
+    @if (_relatedBooks.Count == 0)
     {
         <EmptyState Text="No related books." />
     }
     else
     {
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
-            @foreach (var related in RelatedBooks)
+            @foreach (var related in _relatedBooks)
             {
                 <div class="col" @key="related.Id">
-                    <BookCard Book="related" />
+                    <BookCard Book="related" OnAddToCart="cart.Add" />
                 </div>
             }
         </div>

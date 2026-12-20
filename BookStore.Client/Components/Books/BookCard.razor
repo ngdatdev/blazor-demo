@@ -9,15 +9,27 @@
         </h2>
         <p class="card-text text-muted">@Book.Author</p>
     </div>
-    <div class="card-footer d-flex justify-content-between align-items-center">
-        <span class="badge bg-secondary">@Book.Category</span>
-        <span class="book-card-price">@Book.Price.ToString("C", UsCulture)</span>
+    <div class="card-footer d-flex align-items-center gap-2">
+        <span class="badge @CategoryBadgeCssClass">@Book.Category</span>
+        <span class="book-card-price ms-auto">@Book.Price.ToString("C", UsCulture)</span>
+        @if (OnAddToCart.HasDelegate)
+        {
+            <button type="button" class="btn btn-sm btn-primary text-nowrap" @onclick="() => OnAddToCart.InvokeAsync(Book)">Add to cart</button>
+        }
     </div>
 </div>
 
 @code {
-    private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
-
     [Parameter, EditorRequired]
     public Book Book { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<Book> OnAddToCart { get; set; }
+
+    [CascadingParameter]
+    public Theme CurrentTheme { get; set; }
+
+    private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
+
+    private string CategoryBadgeCssClass => CurrentTheme == Theme.Dark ? "text-bg-light" : "text-bg-secondary";
 }

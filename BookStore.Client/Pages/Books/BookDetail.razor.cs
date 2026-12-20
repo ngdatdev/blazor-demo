@@ -1,34 +1,34 @@
 ﻿using System.Globalization;
-using BookStore.Client.Models;
 using Microsoft.AspNetCore.Components;
+using BookStore.Client.Models;
+using BookStore.Client.Services;
+using BookStore.Client.State;
 
 namespace BookStore.Client.Pages.Books;
 
-public partial class BookDetail
+public partial class BookDetail(IBookService bookService, CartState cart)
 {
     [Parameter]
     public int Id { get; set; }
 
     private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
 
-    private readonly List<Book> _books =
-    [
-        new(1, "Clean Code", "Robert C. Martin", 37.99m, "Programming", null),
-        new(2, "The Pragmatic Programmer", "Andrew Hunt, David Thomas", 44.95m, "Programming", null),
-        new(3, "Design Patterns", "Erich Gamma et al.", 49.99m, "Programming", null),
-        new(4, "1984", "George Orwell", 9.99m, "Novel", null),
-        new(5, "The Hobbit", "J.R.R. Tolkien", 14.99m, "Fantasy", null),
-        new(6, "Sapiens", "Yuval Noah Harari", 22.50m, "History", null),
-    ];
-
     private Book? _book;
+    private IReadOnlyList<Book> _relatedBooks = [];
+    private bool _isLoading = true;
 
-    private IReadOnlyList<Book> RelatedBooks => _book is null
-        ? []
-        : [.. _books.Where(b => b.Category == _book.Category && b.Id != _book.Id)];
+    private string PageTitleText => _book?.Title ?? (_isLoading ? "Loading" : "Book not found");
 
-    protected override void OnInitialized()
+    // Known bug, fixed in Step 4: /books/1 -> /books/2 reuses this instance, so this does not run again.
+    protected override async Task OnInitializedAsync()
     {
-        _book = _books.FirstOrDefault(b => b.Id == Id);
+        _book = await bookService.GetByIdAsync(Id);
+
+        if (_book is not null)
+        {
+            _relatedBooks = await bookService.GetRelatedAsync(_book);
+        }
+
+        _isLoading = false;
     }
 }

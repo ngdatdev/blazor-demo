@@ -1,0 +1,18 @@
+﻿@implements IDisposable
+@inject CartState Cart
+
+@if (Cart.TotalItems > 0)
+{
+    <span class="badge rounded-pill text-bg-danger ms-2">
+        @Cart.TotalItems
+        <span class="visually-hidden">items in cart</span>
+    </span>
+}
+
+@code {
+    protected override void OnInitialized() => Cart.Changed += HandleCartChanged;
+
+    private void HandleCartChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Cart.Changed -= HandleCartChanged;
+}
