@@ -1,0 +1,56 @@
+﻿@page "/books/{Id:int}"
+
+<PageTitle>@(_book?.Title ?? "Book not found") - BookStore</PageTitle>
+
+@if (_book is null)
+{
+    <h1>Book not found</h1>
+    <p>There is no book with id @Id.</p>
+    <a href="books">← Back to books</a>
+}
+else
+{
+    <h1>@_book.Title</h1>
+
+    @if (_book.CoverUrl is not null)
+    {
+        <img src="@_book.CoverUrl" alt="Cover of @_book.Title" class="img-fluid mb-3" />
+    }
+
+    <dl class="row">
+        <dt class="col-sm-2">Author</dt>
+        <dd class="col-sm-10">@_book.Author</dd>
+
+        <dt class="col-sm-2">Category</dt>
+        <dd class="col-sm-10">@_book.Category</dd>
+
+        <dt class="col-sm-2">Price</dt>
+        <dd class="col-sm-10">@_book.Price.ToString("C", UsCulture)</dd>
+    </dl>
+
+    <a href="books">← Back to books</a>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
+
+    private readonly List<Book> _books =
+    [
+        new(1, "Clean Code", "Robert C. Martin", 37.99m, "Programming", null),
+        new(2, "The Pragmatic Programmer", "Andrew Hunt, David Thomas", 44.95m, "Programming", null),
+        new(3, "Design Patterns", "Erich Gamma et al.", 49.99m, "Programming", null),
+        new(4, "1984", "George Orwell", 9.99m, "Novel", null),
+        new(5, "The Hobbit", "J.R.R. Tolkien", 14.99m, "Fantasy", null),
+        new(6, "Sapiens", "Yuval Noah Harari", 22.50m, "History", null),
+    ];
+
+    private Book? _book;
+
+    protected override void OnInitialized()
+    {
+        _book = _books.FirstOrDefault(b => b.Id == Id);
+    }
+}

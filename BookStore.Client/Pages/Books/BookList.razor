@@ -1,0 +1,41 @@
+﻿@page "/books"
+
+<PageTitle>Books - BookStore</PageTitle>
+
+<h1>Books</h1>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Category</th>
+            <th class="text-end">Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var book in _books)
+        {
+            <tr @key="book.Id">
+                <td><a href="@($"books/{book.Id}")">@book.Title</a></td>
+                <td>@book.Author</td>
+                <td>@book.Category</td>
+                <td class="text-end">@book.Price.ToString("C", UsCulture)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
+
+    private readonly List<Book> _books =
+    [
+        new(1, "Clean Code", "Robert C. Martin", 37.99m, "Programming", null),
+        new(2, "The Pragmatic Programmer", "Andrew Hunt, David Thomas", 44.95m, "Programming", null),
+        new(3, "Design Patterns", "Erich Gamma et al.", 49.99m, "Programming", null),
+        new(4, "1984", "George Orwell", 9.99m, "Novel", null),
+        new(5, "The Hobbit", "J.R.R. Tolkien", 14.99m, "Fantasy", null),
+        new(6, "Sapiens", "Yuval Noah Harari", 22.50m, "History", null),
+    ];
+}

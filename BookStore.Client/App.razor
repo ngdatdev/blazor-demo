@@ -4,9 +4,11 @@
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
     <NotFound>
-        <PageTitle>Not found</PageTitle>
+        <PageTitle>Page not found - BookStore</PageTitle>
         <LayoutView Layout="@typeof(MainLayout)">
-            <p role="alert">Sorry, there's nothing at this address.</p>
+            <h1>404 - Page not found</h1>
+            <p role="alert">The page you are looking for does not exist.</p>
+            <a href="">Go to home page</a>
         </LayoutView>
     </NotFound>
 </Router>
