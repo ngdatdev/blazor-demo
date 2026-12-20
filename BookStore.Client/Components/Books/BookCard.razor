@@ -1,0 +1,23 @@
+﻿<div class="book-card card h-100">
+    @if (Book.CoverUrl is not null)
+    {
+        <img src="@Book.CoverUrl" class="card-img-top" alt="Cover of @Book.Title" />
+    }
+    <div class="card-body">
+        <h2 class="card-title h5">
+            <a href="@($"books/{Book.Id}")">@Book.Title</a>
+        </h2>
+        <p class="card-text text-muted">@Book.Author</p>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+        <span class="badge bg-secondary">@Book.Category</span>
+        <span class="book-card-price">@Book.Price.ToString("C", UsCulture)</span>
+    </div>
+</div>
+
+@code {
+    private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
+
+    [Parameter, EditorRequired]
+    public Book Book { get; set; } = default!;
+}

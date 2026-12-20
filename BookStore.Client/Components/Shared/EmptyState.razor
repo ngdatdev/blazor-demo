@@ -1,0 +1,12 @@
+﻿<div class="text-center text-muted my-4">
+    <p class="mb-0">@Text</p>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = default!;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

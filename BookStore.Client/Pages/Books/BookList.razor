@@ -4,31 +4,16 @@
 
 <h1>Books</h1>
 
-<table class="table table-hover">
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Author</th>
-            <th>Category</th>
-            <th class="text-end">Price</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var book in _books)
-        {
-            <tr @key="book.Id">
-                <td><a href="@($"books/{book.Id}")">@book.Title</a></td>
-                <td>@book.Author</td>
-                <td>@book.Category</td>
-                <td class="text-end">@book.Price.ToString("C", UsCulture)</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+    @foreach (var book in _books)
+    {
+        <div class="col" @key="book.Id">
+            <BookCard Book="book" />
+        </div>
+    }
+</div>
 
 @code {
-    private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
-
     private readonly List<Book> _books =
     [
         new(1, "Clean Code", "Robert C. Martin", 37.99m, "Programming", null),

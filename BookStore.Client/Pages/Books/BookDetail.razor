@@ -28,29 +28,23 @@ else
         <dd class="col-sm-10">@_book.Price.ToString("C", UsCulture)</dd>
     </dl>
 
-    <a href="books">← Back to books</a>
-}
+    <h2 class="h4 mt-4">Related books</h2>
 
-@code {
-    [Parameter]
-    public int Id { get; set; }
-
-    private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
-
-    private readonly List<Book> _books =
-    [
-        new(1, "Clean Code", "Robert C. Martin", 37.99m, "Programming", null),
-        new(2, "The Pragmatic Programmer", "Andrew Hunt, David Thomas", 44.95m, "Programming", null),
-        new(3, "Design Patterns", "Erich Gamma et al.", 49.99m, "Programming", null),
-        new(4, "1984", "George Orwell", 9.99m, "Novel", null),
-        new(5, "The Hobbit", "J.R.R. Tolkien", 14.99m, "Fantasy", null),
-        new(6, "Sapiens", "Yuval Noah Harari", 22.50m, "History", null),
-    ];
-
-    private Book? _book;
-
-    protected override void OnInitialized()
+    @if (RelatedBooks.Count == 0)
     {
-        _book = _books.FirstOrDefault(b => b.Id == Id);
+        <EmptyState Text="No related books." />
     }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+            @foreach (var related in RelatedBooks)
+            {
+                <div class="col" @key="related.Id">
+                    <BookCard Book="related" />
+                </div>
+            }
+        </div>
+    }
+
+    <a href="books">← Back to books</a>
 }
