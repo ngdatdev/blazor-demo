@@ -469,8 +469,8 @@ Principle: code says WHAT, comments say WHY. If you need a comment to explain wh
 - Business rules that can't be inferred from the code:
 
   ```csharp
-  // Free shipping for orders from 300,000 VND (store policy).
-  private const decimal FreeShippingThreshold = 300_000m;
+  // Free shipping for orders from $50 (store policy).
+  private const decimal FreeShippingThreshold = 50m;
   ```
 
 - Regexes, algorithms, formulas that are hard to read: state the meaning, don't translate each token.
@@ -541,6 +541,7 @@ Don't write `///` on private fields, page components, members whose names are al
 ### Comment language
 
 - Default: English comments, consistent across the project (follow the team if it uses another language). Identifiers (variables, methods, classes) are always English.
+- UI text (labels, buttons, messages, sample data) is English in this project; money is shown in USD with the `en-US` culture.
 
 ---
 

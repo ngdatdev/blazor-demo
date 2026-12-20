@@ -12,8 +12,8 @@ Cách làm: tự code từng step, xong thì tự review theo checklist, sửa, 
 
 | Step | Nội dung | Trạng thái | Ngày xong | Commit |
 |---|---|---|---|---|
-| 0 | Setup môi trường & project | ⬜ Chưa làm | | |
-| 1 | Build page | ⬜ Chưa làm | | |
+| 0 | Setup môi trường & project | ✅ Xong | 20/12/2026 | c1c0afc |
+| 1 | Build page | ✅ Xong | 20/12/2026 | |
 | 2 | Build component & tái sử dụng | ⬜ Chưa làm | | |
 | 3 | Quản lý State ⭐ | ⬜ Chưa làm | | |
 | 4 | Blazor Lifecycle ⭐ | ⬜ Chưa làm | | |
@@ -71,6 +71,7 @@ BookStore.Client/
 - `@foreach` phải có `@key`.
 - Route parameter phải có constraint: `{Id:int}`.
 - Không để warning tồn đọng, nhất là warning nullable.
+- Toàn bộ UI text (label, button, thông báo, dữ liệu mẫu) viết bằng tiếng Anh. Tiền tệ hiển thị USD (`en-US`).
 
 ### Git
 
@@ -142,7 +143,7 @@ Mục tiêu: hiểu routing, page, route parameter.
 ### Best practice cần chú ý
 
 - Page để trong `Pages/<Feature>/`.
-- Format giá bằng `ToString("C", culture)` hoặc `ToString("N0")`, không tự nối chuỗi.
+- Format giá bằng format string (`ToString("C")` với culture `en-US`), không tự nối chuỗi `"$" + price`.
 - Dùng `@key="book.Id"` trong `@foreach`.
 
 ### Tự kiểm tra
@@ -172,7 +173,7 @@ Mục tiêu: tách UI thành component nhỏ, truyền dữ liệu vào và nh�
 
 ### Việc cần làm
 
-- [ ] `Components/Books/BookCard.razor`: nhận `Book` và hiển thị dạng card. Dùng lại ở `BookList` và ở mục "Sách liên quan" trong `BookDetail`.
+- [ ] `Components/Books/BookCard.razor`: nhận `Book` và hiển thị dạng card. Dùng lại ở `BookList` và ở mục "Related books" trong `BookDetail`.
 - [ ] `Components/Shared/ConfirmDialog.razor`: dùng `ChildContent` + `EventCallback OnConfirm / OnCancel`.
 - [ ] `Components/Shared/LoadingSpinner.razor`, `EmptyState.razor`, `ErrorMessage.razor`: component nhỏ, tái sử dụng nhiều nơi.
 - [ ] (Nâng cao) `Components/Shared/DataGrid.razor` generic với `@typeparam TItem` và `RenderFragment<TItem> RowTemplate`.
@@ -215,7 +216,7 @@ Mục tiêu: hiểu state sống ở đâu, chia sẻ state giữa các componen
 
 - [ ] `Services/BookService.cs` + `IBookService`: chuyển dữ liệu hardcode vào đây, đăng ký DI, inject vào page. Như vậy hết lặp dữ liệu từ Step 1.
 - [ ] `State/CartState.cs`: giỏ hàng gồm danh sách item, `Add`, `Remove`, `Clear`, `TotalItems`, `TotalPrice`, `event Action? Changed`.
-- [ ] Nút "Thêm vào giỏ" ở `BookCard` / `BookDetail`.
+- [ ] Nút "Add to cart" ở `BookCard` / `BookDetail`.
 - [ ] Badge số lượng giỏ hàng trên `NavMenu` hoặc header, tự cập nhật khi thêm sách.
 - [ ] Trang `Pages/Cart/CartPage.razor` (`/cart`): danh sách item, đổi số lượng, xóa, tổng tiền.
 - [ ] Theme sáng/tối bằng CascadingValue để so sánh với cách dùng service.
@@ -303,7 +304,7 @@ Mục tiêu: thành thạo event handling, data binding, form, và điều hư�
 - [ ] Phân trang phía client (nút trước/sau).
 - [ ] Trang `Pages/Checkout/CheckoutPage.razor`: `EditForm` gồm họ tên, email, SĐT, địa chỉ có validation; submit xong `NavigateTo("/order-success")` và xóa giỏ hàng.
 - [ ] `NavigationLock` trên trang checkout khi form đã sửa mà chưa submit.
-- [ ] Nút "Quay lại" trên `BookDetail` dùng `NavigationManager`.
+- [ ] Nút "Back" trên `BookDetail` dùng `NavigationManager`.
 
 ### Best practice cần chú ý
 
@@ -378,7 +379,7 @@ Mục tiêu: JS gọi ngược vào C# (callback từ thư viện JS, sự kiệ
 ### Việc cần làm
 
 - [ ] Lắng nghe `window.resize`: JS gọi về C# để cập nhật kích thước màn hình, đổi layout (lưới hoặc danh sách) theo độ rộng.
-- [ ] Nút "Lên đầu trang" chỉ hiện khi scroll quá 300px: JS bắt `scroll` rồi gọi instance method. Nhớ throttle/debounce ở phía JS.
+- [ ] Nút "Back to top" chỉ hiện khi scroll quá 300px: JS bắt `scroll` rồi gọi instance method. Nhớ throttle/debounce ở phía JS.
 - [ ] Phím tắt: nhấn `/` ở bất kỳ đâu thì focus ô tìm kiếm (JS bắt `keydown`, gọi C#).
 - [ ] Một ví dụ dùng static `[JSInvokable]` (ví dụ JS lấy phiên bản app hoặc tổng tiền giỏ hàng).
 - [ ] Gỡ event listener ở JS khi component dispose (export hàm `dispose` trong module).
@@ -426,7 +427,7 @@ Mục tiêu: thay dữ liệu hardcode bằng dữ liệu từ API thật, xử 
 - [ ] `wwwroot/appsettings.json`: thêm `"BookApi": { "BaseUrl": "..." }`.
 - [ ] `Services/BookApiService.cs` implement **cùng interface `IBookService`** đã có từ Step 3. Đổi DI từ service hardcode sang API mà không phải sửa page nào. Đây chính là lý do dùng interface.
 - [ ] Đổi method trong `IBookService` sang async (`Task<IReadOnlyList<Book>>`...) nếu trước đó là sync.
-- [ ] `BookList`, `BookDetail` hiển thị loading, lỗi (kèm nút "Thử lại") và trạng thái rỗng.
+- [ ] `BookList`, `BookDetail` hiển thị loading, lỗi (kèm nút "Retry") và trạng thái rỗng.
 - [ ] Hủy request khi rời trang (`CancellationTokenSource` + `Dispose`).
 - [ ] (Chuẩn bị cho CRUD) Thử gọi POST/PUT/DELETE một lần để chắc chắn API hoạt động; chưa cần làm UI.
 
@@ -435,7 +436,7 @@ Mục tiêu: thay dữ liệu hardcode bằng dữ liệu từ API thật, xử 
 - Component **không gọi `HttpClient` trực tiếp**, mà đi qua `IBookService`.
 - Tách DTO (dữ liệu API trả về) khỏi model hiển thị nếu cấu trúc khác nhau.
 - Không hardcode URL trong code; không để API key/secret trong WASM (người dùng tải được toàn bộ code về).
-- Service để `HttpRequestException` đi lên; page bắt lỗi, hiện thông báo và nút "Thử lại". Không để exception làm crash cả trang.
+- Service để `HttpRequestException` đi lên; page bắt lỗi, hiện thông báo và nút "Retry". Không để exception làm crash cả trang.
 - Cân nhắc thêm `<ErrorBoundary>` để bắt lỗi render không lường trước.
 
 ### Tự kiểm tra
