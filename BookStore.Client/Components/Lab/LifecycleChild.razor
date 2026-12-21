@@ -1,0 +1,42 @@
+@implements IDisposable
+
+<div class="border rounded p-3">
+    Child value: <strong>@Value</strong>
+</div>
+
+@code {
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public bool IsFrozen { get; set; }
+
+    public override async Task SetParametersAsync(ParameterView parameters)
+    {
+        Log("SetParametersAsync");
+        await base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnInitialized() => Log("OnInitialized");
+
+    protected override async Task OnInitializedAsync()
+    {
+        Log("OnInitializedAsync: start");
+        await Task.Delay(500);
+        Log("OnInitializedAsync: end");
+    }
+
+    protected override void OnParametersSet() => Log($"OnParametersSet (Value = {Value})");
+
+    protected override bool ShouldRender()
+    {
+        Log($"ShouldRender -> {!IsFrozen}");
+        return !IsFrozen;
+    }
+
+    protected override void OnAfterRender(bool firstRender) => Log($"OnAfterRender (firstRender = {firstRender})");
+
+    public void Dispose() => Log("Dispose");
+
+    private static void Log(string message) => Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} [Child] {message}");
+}

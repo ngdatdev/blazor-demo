@@ -14,10 +14,24 @@ public sealed class InMemoryBookService : IBookService
         new(6, "Sapiens", "Yuval Noah Harari", 22.50m, "History", null),
     ];
 
-    public Task<IReadOnlyList<Book>> GetAllAsync() => Task.FromResult(Books);
+    // Simulates network latency until Step 8 replaces this service with a real API.
+    private static readonly TimeSpan SimulatedLatency = TimeSpan.FromMilliseconds(600);
 
-    public Task<Book?> GetByIdAsync(int id) => Task.FromResult(Books.FirstOrDefault(b => b.Id == id));
+    public async Task<IReadOnlyList<Book>> GetAllAsync()
+    {
+        await Task.Delay(SimulatedLatency);
+        return Books;
+    }
 
-    public Task<IReadOnlyList<Book>> GetRelatedAsync(Book book) =>
-        Task.FromResult<IReadOnlyList<Book>>([.. Books.Where(b => b.Category == book.Category && b.Id != book.Id)]);
+    public async Task<Book?> GetByIdAsync(int id)
+    {
+        await Task.Delay(SimulatedLatency);
+        return Books.FirstOrDefault(b => b.Id == id);
+    }
+
+    public async Task<IReadOnlyList<Book>> GetRelatedAsync(Book book)
+    {
+        await Task.Delay(SimulatedLatency);
+        return [.. Books.Where(b => b.Category == book.Category && b.Id != book.Id)];
+    }
 }

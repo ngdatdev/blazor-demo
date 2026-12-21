@@ -1,0 +1,47 @@
+@page "/lab/lifecycle"
+@using BookStore.Client.Components.Lab
+@implements IDisposable
+
+<PageTitle>Lifecycle lab - BookStore</PageTitle>
+
+<h1>Lifecycle lab</h1>
+<p class="text-muted">Open DevTools (F12) → Console to see the logs.</p>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <button type="button" class="btn btn-primary" @onclick="() => _childValue++">Change child value</button>
+    <button type="button" class="btn btn-outline-secondary" @onclick="HandleRerenderClick">Re-render parent only</button>
+    <button type="button" class="btn btn-outline-secondary" @onclick="() => _isChildFrozen = !_isChildFrozen">@(_isChildFrozen ? "Unfreeze child" : "Freeze child")</button>
+    <button type="button" class="btn btn-outline-danger" @onclick="() => _isChildVisible = !_isChildVisible">@(_isChildVisible ? "Remove child" : "Add child")</button>
+</div>
+
+@if (_isChildVisible)
+{
+    <LifecycleChild Value="_childValue" IsFrozen="_isChildFrozen" />
+}
+
+<h2 class="h4 mt-4">Clock</h2>
+<button type="button" class="btn btn-outline-secondary mb-2" @onclick="() => _isClockVisible = !_isClockVisible">@(_isClockVisible ? "Hide clock" : "Show clock")</button>
+
+@if (_isClockVisible)
+{
+    <LiveClock />
+}
+
+@code {
+    private int _childValue;
+    private bool _isChildFrozen;
+    private bool _isChildVisible = true;
+    private bool _isClockVisible;
+
+    protected override void OnInitialized() => Log("OnInitialized");
+
+    protected override void OnParametersSet() => Log("OnParametersSet");
+
+    protected override void OnAfterRender(bool firstRender) => Log($"OnAfterRender (firstRender = {firstRender})");
+
+    private void HandleRerenderClick() => Log("Button clicked, no state changed");
+
+    public void Dispose() => Log("Dispose");
+
+    private static void Log(string message) => Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} [Parent] {message}");
+}

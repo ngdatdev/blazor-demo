@@ -15,8 +15,8 @@ Cách làm: tự code từng step, xong thì tự review theo checklist, sửa, 
 | 0 | Setup môi trường & project | ✅ Xong | 20/12/2026 | c1c0afc |
 | 1 | Build page | ✅ Xong | 20/12/2026 | 09260ec |
 | 2 | Build component & tái sử dụng | ✅ Xong | 20/12/2026 | 7afb4da |
-| 3 | Quản lý State ⭐ | ✅ Xong | 20/12/2026 | |
-| 4 | Blazor Lifecycle ⭐ | ⬜ Chưa làm | | |
+| 3 | Quản lý State ⭐ | ✅ Xong | 20/12/2026 | 114291b |
+| 4 | Blazor Lifecycle ⭐ | ✅ Xong | 21/12/2026 | (xem git log) |
 | 5 | Xử lý action (button, form) & điều hướng | ⬜ Chưa làm | | |
 | 6 | Gọi JavaScript từ .NET | ⬜ Chưa làm | | |
 | 7 | Gọi .NET (Blazor) từ JavaScript | ⬜ Chưa làm | | |
@@ -256,13 +256,13 @@ Mục tiêu: biết chính xác mỗi lifecycle method chạy khi nào và nên 
 
 ### Việc cần làm
 
-- [ ] Tạo `Pages/Lab/LifecycleDemo.razor`: override tất cả các method trên, mỗi method ghi log (`Console.WriteLine` hiện ở DevTools console) kèm thời gian.
-- [ ] Component con nhận parameter từ cha; bấm nút ở cha để đổi parameter, quan sát method nào chạy lại.
-- [ ] Bài học quan trọng: từ `/books/1` bấm sang sách liên quan `/books/2`. Cùng một component nên `OnInitialized` không chạy lại. Hãy sửa `BookDetail` để load dữ liệu trong `OnParametersSetAsync`.
-- [ ] Giả lập load chậm trong `OnInitializedAsync` (`await Task.Delay(1500)`), hiện `LoadingSpinner` trong lúc chờ. Quan sát lần render đầu khi dữ liệu còn `null`.
-- [ ] Dùng `ShouldRender` để chặn render thừa ở một component, quan sát log.
-- [ ] Dùng `System.Threading.Timer` hoặc `PeriodicTimer` cập nhật đồng hồ trên trang, dispose đúng cách.
-- [ ] Ghi lại sơ đồ thứ tự lifecycle (tự vẽ) vào mục ghi chú cuối file này.
+- [x] Tạo `Pages/Lab/LifecycleDemo.razor`: override tất cả các method trên, mỗi method ghi log (`Console.WriteLine` hiện ở DevTools console) kèm thời gian.
+- [x] Component con nhận parameter từ cha; bấm nút ở cha để đổi parameter, quan sát method nào chạy lại.
+- [x] Bài học quan trọng: từ `/books/1` bấm sang sách liên quan `/books/2`. Cùng một component nên `OnInitialized` không chạy lại. Hãy sửa `BookDetail` để load dữ liệu trong `OnParametersSetAsync`.
+- [x] Giả lập load chậm trong `OnInitializedAsync` (`await Task.Delay(1500)`), hiện `LoadingSpinner` trong lúc chờ. Quan sát lần render đầu khi dữ liệu còn `null`.
+- [x] Dùng `ShouldRender` để chặn render thừa ở một component, quan sát log.
+- [x] Dùng `System.Threading.Timer` hoặc `PeriodicTimer` cập nhật đồng hồ trên trang, dispose đúng cách.
+- [x] Ghi lại sơ đồ thứ tự lifecycle (tự vẽ) vào mục ghi chú cuối file này.
 
 ### Best practice cần chú ý
 
@@ -495,7 +495,35 @@ Mỗi step ghi lại: điều học được, lỗi gặp phải và cách sửa
 
 ### Step 4
 
-- Sơ đồ lifecycle (tự vẽ):
+- Sơ đồ lifecycle (rút ra từ log thật ở `/lab/lifecycle`):
+
+```text
+Lần đầu tạo component
+  SetParametersAsync
+    → OnInitialized
+    → OnInitializedAsync ── await ──┐   (render lần 1 xảy ra NGAY khi gặp await, dữ liệu còn null)
+                                    │   → OnAfterRender(firstRender = true)
+    ← await xong ───────────────────┘
+    → OnParametersSet{Async}
+    → ShouldRender (bỏ qua ở lần render đầu)
+    → render → OnAfterRender(firstRender = false)
+
+Cha render lại với parameter mới
+  SetParametersAsync → OnParametersSet{Async} → ShouldRender? → render → OnAfterRender(false)
+  (OnInitialized KHÔNG chạy lại)
+
+Component bị gỡ khỏi cây (@if false, rời trang)
+  Dispose
+```
+
+- Quan sát từ log:
+  - Cha `OnAfterRender` chạy trước con `OnAfterRender` ở lần đầu; con render lần 1 trước khi `OnInitializedAsync` xong.
+  - "Re-render parent only": con có parameter toàn kiểu primitive không đổi thì Blazor bỏ qua con, không gọi `SetParametersAsync`.
+  - `ShouldRender -> False`: `OnParametersSet` vẫn chạy (Value = 2) nhưng UI vẫn hiện giá trị cũ (1).
+  - "Remove child" → `[Child] Dispose` chạy ngay.
+- Bug `BookDetail`: `/books/1` → `/books/2` dùng lại cùng instance, chỉ `Id` đổi nên `OnInitializedAsync` không chạy lại. Sửa: load trong `OnParametersSetAsync`, guard `_loadedId == Id` để không load lại khi cha re-render, và kiểm tra `requestedId != Id` sau `await` để bỏ kết quả của request cũ.
+- `LiveClock`: `PeriodicTimer` + `CancellationTokenSource`, hủy và dispose trong `Dispose`, nếu quên thì timer vẫn chạy sau khi component bị gỡ.
+- Còn để sau: truyền `CancellationToken` vào `IBookService` (làm khi có HTTP thật ở Step 8).
 
 ### Step 5
 

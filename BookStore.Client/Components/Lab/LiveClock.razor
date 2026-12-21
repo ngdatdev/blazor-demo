@@ -1,0 +1,34 @@
+@implements IDisposable
+
+<p class="font-monospace fs-4">@_now.ToString("HH:mm:ss")</p>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private DateTime _now = DateTime.Now;
+
+    protected override void OnInitialized() => _ = RunClockAsync();
+
+    private async Task RunClockAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_cts.Token))
+            {
+                _now = DateTime.Now;
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected when the component is disposed: the loop stops here.
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

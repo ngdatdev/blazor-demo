@@ -16,19 +16,34 @@ public partial class BookDetail(IBookService bookService, CartState cart)
     private Book? _book;
     private IReadOnlyList<Book> _relatedBooks = [];
     private bool _isLoading = true;
+    private int? _loadedId;
 
     private string PageTitleText => _book?.Title ?? (_isLoading ? "Loading" : "Book not found");
 
-    // Known bug, fixed in Step 4: /books/1 -> /books/2 reuses this instance, so this does not run again.
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
-        _book = await bookService.GetByIdAsync(Id);
-
-        if (_book is not null)
+        if (_loadedId == Id)
         {
-            _relatedBooks = await bookService.GetRelatedAsync(_book);
+            return;
         }
 
+        var requestedId = Id;
+        _loadedId = requestedId;
+        _isLoading = true;
+        _book = null;
+        _relatedBooks = [];
+
+        var book = await bookService.GetByIdAsync(requestedId);
+        IReadOnlyList<Book> relatedBooks = book is null ? [] : await bookService.GetRelatedAsync(book);
+
+        // A newer Id arrived while we were waiting; that call will show its own result.
+        if (requestedId != Id)
+        {
+            return;
+        }
+
+        _book = book;
+        _relatedBooks = relatedBooks;
         _isLoading = false;
     }
 }
