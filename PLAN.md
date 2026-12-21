@@ -16,7 +16,7 @@ Cách làm: tự code từng step, xong thì tự review theo checklist, sửa, 
 | 1 | Build page | ✅ Xong | 20/12/2026 | 09260ec |
 | 2 | Build component & tái sử dụng | ✅ Xong | 20/12/2026 | 7afb4da |
 | 3 | Quản lý State ⭐ | ✅ Xong | 20/12/2026 | 114291b |
-| 4 | Blazor Lifecycle ⭐ | ✅ Xong | 21/12/2026 | (xem git log) |
+| 4 | Blazor Lifecycle ⭐ | ✅ Xong | 21/12/2026 | c3bd3c1 |
 | 5 | Xử lý action (button, form) & điều hướng | ⬜ Chưa làm | | |
 | 6 | Gọi JavaScript từ .NET | ⬜ Chưa làm | | |
 | 7 | Gọi .NET (Blazor) từ JavaScript | ⬜ Chưa làm | | |
